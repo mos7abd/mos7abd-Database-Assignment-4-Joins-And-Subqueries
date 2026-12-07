@@ -25,3 +25,19 @@ LEFT JOIN [academic].[Courses] AS c
 ORDER BY
     d.Name ASC,
     c.Title ASC;
+
+    -- Task 03
+SELECT
+    sp.StudentNumber AS [StudentNo],
+    u.FirstName + N' ' + u.LastName AS [FullName],
+    u.Email AS [Email],
+    COALESCE(u.PhoneNumber, N'Not Provided') AS [Phone],
+    sp.AdmissionDate AS [Admitted],
+    DATEDIFF(DAY, sp.AdmissionDate, CONVERT(date, SYSUTCDATETIME())) AS [DaysSinceAdmission],
+    sp.CurrentGpa AS [GPA]
+FROM [identity].[StudentProfiles] AS sp
+INNER JOIN [identity].[Users] AS u
+    ON sp.UserId = u.Id
+ORDER BY
+    sp.AdmissionDate DESC,
+    sp.StudentNumber ASC;

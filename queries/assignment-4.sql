@@ -61,3 +61,26 @@ WHERE
 ORDER BY
     c.CreditHours DESC,
     c.Title ASC;
+
+    
+-- Task 05
+SELECT
+    sp.StudentNumber AS [StudentNo],
+    i.InvoiceNumber AS [Invoice],
+    i.TotalAmount AS [Total],
+    i.PaidAmount AS [Paid],
+    i.TotalAmount - i.PaidAmount AS [Remaining],
+    i.DueAtUtc AS [DueUTC],
+    DATEDIFF(
+        DAY,
+        CONVERT(date, SYSUTCDATETIME()),
+        i.DueAtUtc
+    ) AS [DaysUntilDue]
+FROM [finance].[Invoices] AS i
+INNER JOIN [identity].[StudentProfiles] AS sp
+    ON i.StudentId = sp.Id
+WHERE
+    i.PaidAmount < i.TotalAmount
+ORDER BY
+    [Remaining] DESC,
+    i.InvoiceNumber ASC;

@@ -169,3 +169,32 @@ ORDER BY
     c.Title ASC,
     cm.SortOrder ASC,
     l.SortOrder ASC;
+
+    -- Task 10
+SELECT
+    ip.EmployeeNumber AS [EmployeeNo],
+    u.FirstName + N' ' + u.LastName AS [Instructor],
+    ip.AcademicTitle AS [Title],
+    c.Title AS [Course],
+    s.SectionCode AS [Section],
+    DATEDIFF(
+        MONTH,
+        ip.HireDate,
+        CONVERT(date, SYSUTCDATETIME())
+    ) AS [MonthsOfService],
+    CASE
+        WHEN si.IsPrimary = 1 THEN 'Lead Instructor'
+        ELSE 'Supporting Instructor'
+    END AS [Responsibility]
+FROM [delivery].[SectionInstructors] AS si
+INNER JOIN [identity].[InstructorProfiles] AS ip
+    ON si.InstructorId = ip.Id
+INNER JOIN [identity].[Users] AS u
+    ON ip.UserId = u.Id
+INNER JOIN [delivery].[Sections] AS s
+    ON si.SectionId = s.Id
+INNER JOIN [academic].[Courses] AS c
+    ON s.CourseId = c.Id
+ORDER BY
+    ip.HireDate ASC,
+    u.FirstName + N' ' + u.LastName ASC;

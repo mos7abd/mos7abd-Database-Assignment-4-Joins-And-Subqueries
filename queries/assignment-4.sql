@@ -84,3 +84,23 @@ WHERE
 ORDER BY
     [Remaining] DESC,
     i.InvoiceNumber ASC;
+
+
+    
+-- Task 06
+SELECT
+    i.InvoiceNumber AS [Invoice],
+    i.TotalAmount AS [InvoiceTotal],
+    COALESCE(p.Amount, 0.00) AS [Payment],
+    p.PaidAtUtc AS [PaidAtUTC],
+    CASE
+        WHEN p.Id IS NULL THEN N'No Qualifying Payment'
+        ELSE N'Payment Recorded'
+    END AS [Status]
+FROM [finance].[Invoices] AS i
+LEFT JOIN [finance].[Payments] AS p
+    ON i.Id = p.InvoiceId
+    AND p.Amount >= 500
+ORDER BY
+    i.InvoiceNumber ASC,
+    p.PaidAtUtc DESC;

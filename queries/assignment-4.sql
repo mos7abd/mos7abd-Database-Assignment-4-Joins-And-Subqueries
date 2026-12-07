@@ -259,23 +259,41 @@ ORDER BY
     [OccupancyPercent] DESC,
     s.SectionCode ASC;
 
--- Task 13 - Diagnostic
+-- Task 13
 SELECT
     c.Code AS [Code],
     c.Title AS [Course],
-    c.PassingScore AS [PassingScore],
     COUNT(e.FinalScore) AS [Graded],
-    CAST(AVG(e.FinalScore) AS DECIMAL(10, 2)) AS [Average]
+    MAX(e.FinalScore) AS [Highest],
+    MIN(e.FinalScore) AS [Lowest],
+    CAST(AVG(e.FinalScore) AS DECIMAL(10, 2)) AS [Average],
+    SUM(
+        CASE
+            WHEN e.FinalScore >= c.PassingScore THEN 1
+            ELSE 0
+        END
+    ) AS [Passed],
+    SUM(
+        CASE
+            WHEN e.FinalScore < c.PassingScore THEN 1
+            ELSE 0
+        END
+    ) AS [Failed]
 FROM [academic].[Courses] AS c
-LEFT JOIN [delivery].[Sections] AS s
+INNER JOIN [delivery].[Sections] AS s
     ON c.Id = s.CourseId
-LEFT JOIN [delivery].[Enrollments] AS e
+INNER JOIN [delivery].[Enrollments] AS e
     ON s.Id = e.SectionId
 WHERE
     c.IsActive = 1
+    AND e.FinalScore IS NOT NULL
 GROUP BY
     c.Code,
     c.Title,
     c.PassingScore
+HAVING
+    COUNT(e.FinalScore) >= 10
+    AND AVG(e.FinalScore) >= 85
 ORDER BY
+    [Average] DESC,
     c.Code ASC;

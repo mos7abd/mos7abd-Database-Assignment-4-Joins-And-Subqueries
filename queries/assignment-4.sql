@@ -258,3 +258,24 @@ HAVING
 ORDER BY
     [OccupancyPercent] DESC,
     s.SectionCode ASC;
+
+-- Task 13 - Diagnostic
+SELECT
+    c.Code AS [Code],
+    c.Title AS [Course],
+    c.PassingScore AS [PassingScore],
+    COUNT(e.FinalScore) AS [Graded],
+    CAST(AVG(e.FinalScore) AS DECIMAL(10, 2)) AS [Average]
+FROM [academic].[Courses] AS c
+LEFT JOIN [delivery].[Sections] AS s
+    ON c.Id = s.CourseId
+LEFT JOIN [delivery].[Enrollments] AS e
+    ON s.Id = e.SectionId
+WHERE
+    c.IsActive = 1
+GROUP BY
+    c.Code,
+    c.Title,
+    c.PassingScore
+ORDER BY
+    c.Code ASC;

@@ -227,3 +227,34 @@ INNER JOIN [academic].[Courses] AS c
 ORDER BY
     c.Title ASC,
     e.FinalScore DESC;
+
+-- Task 12
+SELECT
+    c.Title AS [Course],
+    s.SectionCode AS [Section],
+    s.Capacity AS [Capacity],
+    COUNT(es.Id) AS [SeatsTaken],
+    s.Capacity - COUNT(es.Id) AS [SeatsLeft],
+   CAST(
+    100.0 * COUNT(es.Id) / NULLIF(s.Capacity, 0)
+    AS DECIMAL(10, 2)
+) AS [OccupancyPercent]
+FROM [delivery].[Sections] AS s
+INNER JOIN [academic].[Courses] AS c
+    ON s.CourseId = c.Id
+LEFT JOIN [delivery].[Enrollments] AS e
+    ON s.Id = e.SectionId
+LEFT JOIN [ref].[EnrollmentStatuses] AS es
+    ON e.EnrollmentStatusId = es.Id
+    AND es.CountsTowardCapacity = 1
+WHERE
+    c.IsActive = 1
+GROUP BY
+    c.Title,
+    s.SectionCode,
+    s.Capacity
+HAVING
+    COUNT(es.Id) >= 20
+ORDER BY
+    [OccupancyPercent] DESC,
+    s.SectionCode ASC;

@@ -123,3 +123,26 @@ WHERE
 ORDER BY
     t.StartDate DESC,
     s.SectionCode ASC;
+
+
+-- Task 08
+SELECT
+    sp.StudentNumber AS [StudentNo],
+    u.FirstName + N' ' + u.LastName AS [FullName],
+    s.SectionCode AS [Section],
+    e.EnrolledAtUtc AS [EnrolledAtUTC],
+    e.FinalScore AS [FinalScore],
+    CASE
+        WHEN e.FinalGrade IS NULL THEN 'Pending'
+        ELSE e.FinalGrade
+    END AS [Grade]
+FROM [delivery].[Enrollments] AS e
+INNER JOIN [identity].[StudentProfiles] AS sp
+    ON e.StudentId = sp.Id
+INNER JOIN [identity].[Users] AS u
+    ON sp.UserId = u.Id
+INNER JOIN [delivery].[Sections] AS s
+    ON e.SectionId = s.Id
+ORDER BY
+    e.FinalScore DESC,
+    sp.StudentNumber ASC;

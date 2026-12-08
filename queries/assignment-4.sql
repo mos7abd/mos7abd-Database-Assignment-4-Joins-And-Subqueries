@@ -368,3 +368,55 @@ ORDER BY
     c.CreditHours DESC,
     c.Price DESC,
     c.Code ASC;
+
+    -- Task 17
+SELECT
+    c.Code AS [Code],
+    c.Title AS [Course],
+    c.CreditHours AS [CreditHours],
+    c.Price AS [Price]
+FROM [academic].[Courses] AS c
+WHERE
+    c.IsActive = 1
+    AND c.Price =
+    (
+        SELECT MAX(c2.Price)
+        FROM [academic].[Courses] AS c2
+        WHERE
+            c2.IsActive = 1
+            AND c2.Price <
+            (
+                SELECT MAX(c3.Price)
+                FROM [academic].[Courses] AS c3
+                WHERE c3.IsActive = 1
+            )
+    )
+ORDER BY
+    c.CreditHours DESC,
+    c.Title ASC,
+    c.Code ASC;
+
+
+    -- Task 18
+SELECT
+    d.Name AS [Department],
+    c.Title AS [Course],
+    c.Code AS [Code],
+    c.Price AS [Price]
+FROM [academic].[Courses] AS c
+INNER JOIN [academic].[Departments] AS d
+    ON c.DepartmentId = d.Id
+WHERE
+    c.IsActive = 1
+    AND c.Price =
+    (
+        SELECT MAX(c2.Price)
+        FROM [academic].[Courses] AS c2
+        WHERE
+            c2.DepartmentId = c.DepartmentId
+            AND c2.IsActive = 1
+    )
+ORDER BY
+    d.Name ASC,
+    c.Title ASC,
+    c.Code ASC;

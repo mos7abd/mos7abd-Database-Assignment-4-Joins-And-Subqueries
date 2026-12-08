@@ -343,3 +343,28 @@ WHERE
 ORDER BY
     c.Price DESC,
     c.Code ASC;
+
+
+    -- Task 16
+SELECT
+    c.Code AS [Code],
+    c.Title AS [Course],
+    c.CreditHours AS [CreditHours],
+    c.Price AS [Price]
+FROM [academic].[Courses] AS c
+WHERE
+    c.IsActive = 1
+    AND c.CreditHours IN
+    (
+        SELECT DISTINCT TOP (2)
+            c2.CreditHours
+        FROM [academic].[Courses] AS c2
+        WHERE
+            c2.IsActive = 1
+        ORDER BY
+            c2.CreditHours DESC
+    )
+ORDER BY
+    c.CreditHours DESC,
+    c.Price DESC,
+    c.Code ASC;

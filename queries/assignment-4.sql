@@ -454,3 +454,44 @@ GROUP BY
 ORDER BY
     [DepartmentAverage] DESC,
     [Department] ASC;
+
+
+    -- Task 20
+    -- Developer A: DISTINCT + INNER JOIN
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT DISTINCT
+    s.Id,
+    s.StudentNumber
+FROM [identity].[StudentProfiles] AS s
+INNER JOIN [delivery].[Enrollments] AS e
+    ON e.StudentId = s.Id
+ORDER BY
+    s.StudentNumber,
+    s.Id;
+
+    SET STATISTICS IO OFF;
+    SET STATISTICS TIME OFF;
+
+-- Developer B: EXISTS
+
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT
+    s.Id,
+    s.StudentNumber
+FROM [identity].[StudentProfiles] AS s
+WHERE EXISTS
+(
+    SELECT 1
+    FROM [delivery].[Enrollments] AS e
+    WHERE e.StudentId = s.Id
+)
+ORDER BY
+    s.StudentNumber,
+    s.Id;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
